@@ -1,0 +1,80 @@
+diff --git a/book/src/configuration.md b/book/src/configuration.md
+index 67e79466e..1075cf6a9 100644
+--- a/book/src/configuration.md
++++ b/book/src/configuration.md
+@@ -520,6 +520,7 @@ ### `[editor.lsp]`
+ | `color-swatches.enable` | boolean | `true` | Render swatches beside document colors. |
+ | `code-actions.border-style` | border style or `"inherit"` | `"inherit"` | Code action menu borders. See [popup borders](#popup-borders). |
+ | `semantic-tokens.enable` | boolean | `true` | Refine syntax colors with language-server symbol kinds and traits. See [semantic highlighting](./themes.md#semantic-highlighting). |
++| `sort-symbols` | boolean | `true` | Sort document symbols by source position (line, then character) in the symbols picker. Servers are not required to return symbols in declaration order, so this reorders them client-side. |
+ | `code-lenses.enable` | boolean | `true` | Show code lens labels, such as run or test actions, beside code. Use `Space l` for the commands on the current line. |
+ | `code-lenses.border-style` | border style or `"inherit"` | `"inherit"` | Code lens command menu borders. See [popup borders](#popup-borders). |
+ | `completion.snippets` | boolean | `true` | Advertise and insert LSP snippet completions. A server restart is required after changing it. |
+diff --git a/book/src/lsp.md b/book/src/lsp.md
+index a90e8e31e..a2ed0dbe2 100644
+--- a/book/src/lsp.md
++++ b/book/src/lsp.md
+@@ -114,6 +114,10 @@ ## Symbols without a server
+ Code Navigation Tags column in [Language support](./lang-support.md) for available queries.
+ Syntax symbols do not require a running language server.
+ 
++By default, symbols returned by a language server are sorted by source position
++(line, then character) in the picker, since servers are not required to return
++them in declaration order. Disable this with `editor.lsp.sort-symbols = false`.
++
+ ## Formatting
+ 
+ Use `:format` for the whole file or `=` for selected ranges supported by the
+diff --git a/crates/editor-config/src/lib.rs b/crates/editor-config/src/lib.rs
+index 83d748b5a..f26b12e91 100644
+--- a/crates/editor-config/src/lib.rs
++++ b/crates/editor-config/src/lib.rs
+@@ -680,6 +680,8 @@ pub struct LspConfig {
+     pub code_lenses: LspCodeLensesConfig,
+     /// Refine syntax highlighting with language-server symbol information.
+     pub semantic_tokens: LspSemanticTokensConfig,
++    /// Sort document symbols by source position (line, then character).
++    pub sort_symbols: bool,
+     pub completion: LspCompletionConfig,
+     pub references: LspReferencesConfig,
+ }
+@@ -700,6 +702,7 @@ fn default() -> Self {
+             color_swatches: LspColorSwatchesConfig::default(),
+             code_lenses: LspCodeLensesConfig::default(),
+             semantic_tokens: LspSemanticTokensConfig::default(),
++            sort_symbols: true,
+             completion: LspCompletionConfig::default(),
+             references: LspReferencesConfig::default(),
+         }
+diff --git a/crates/view/src/features/document_symbols/picker.rs b/crates/view/src/features/document_symbols/picker.rs
+index c8e4d023d..ef12e1b58 100644
+--- a/crates/view/src/features/document_symbols/picker.rs
++++ b/crates/view/src/features/document_symbols/picker.rs
+@@ -76,10 +76,27 @@ pub fn into_symbols(self, editor: &Editor) -> Option<Vec<DocumentSymbol>> {
+                 Err(error) => log::error!("Error requesting document symbols: {error}"),
+             }
+         }
++
++        if editor.config().lsp.sort_symbols {
++            sort_symbols(&mut symbols);
++        }
++
+         Some(symbols)
+     }
+ }
+ 
++fn sort_symbols(symbols: &mut Vec<DocumentSymbol>) {
++    symbols.sort_by_key(|symbol| {
++        (
++            symbol.symbol.location.range.start.line,
++            symbol.symbol.location.range.start.character,
++        )
++    });
++    for symbol in symbols.iter_mut() {
++        sort_symbols(&mut symbol.children);
++    }
++}
++
+ fn normalize(
+     response: Option<lsp::DocumentSymbolResponse>,
+     uri: &editor_core::Uri,

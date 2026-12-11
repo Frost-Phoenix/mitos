@@ -1,0 +1,34 @@
+diff --git a/crates/theme/src/icons.rs b/crates/theme/src/icons.rs
+index d16dec66b..14025dee9 100644
+--- a/crates/theme/src/icons.rs
++++ b/crates/theme/src/icons.rs
+@@ -430,12 +430,12 @@ pub const fn file(&self) -> &File {
+         "CODE_OF_CONDUCT.md" => { glyph: "", fg: "#f7769d", padding: [1, 2] },
+         "Dockerfile" => {glyph: "󰡨", fg: "#0096e6", padding: [1, 2] },
+         "Justfile" => { glyph : "󰖷", fg: "#888888", padding: [1, 2] },
+-        "LICENSE" => { glyph: "", fg: "#D0BF41", padding: [1, 1] },
+-        "LICENSE-AGPL" => { glyph: "", fg: "#D0BF41", padding: [1, 1] },
+-        "LICENSE-APACHE" => { glyph: "", fg: "#D0BF41", padding: [1, 1] },
+-        "LICENSE-GPL" => { glyph: "", fg: "#D0BF41", padding: [1, 1] },
+-        "LICENSE-MIT" => { glyph: "", fg: "#D0BF41", padding: [1, 1] },
+-        "LICENSE-WHATWG" => { glyph: "", fg: "#D0BF41", padding: [1, 1] },
++        "LICENSE" => { glyph: "", fg: "#D0BF41", padding: [1, 2] },
++        "LICENSE-AGPL" => { glyph: "", fg: "#D0BF41", padding: [1, 2] },
++        "LICENSE-APACHE" => { glyph: "", fg: "#D0BF41", padding: [1, 2] },
++        "LICENSE-GPL" => { glyph: "", fg: "#D0BF41", padding: [1, 2] },
++        "LICENSE-MIT" => { glyph: "", fg: "#D0BF41", padding: [1, 2] },
++        "LICENSE-WHATWG" => { glyph: "", fg: "#D0BF41", padding: [1, 2] },
+         "Makefile" => {glyph: "", padding: [1, 2] },
+         "README" => { glyph: "", fg: "#C8C8C8", padding: [1, 2] },
+         "README.md" => { glyph: "", fg: "#C8C8C8", padding: [1, 2] },
+@@ -691,8 +691,8 @@ pub const fn file(&self) -> &File {
+         "lff" => { glyph : "", fg: "#C8C8C8", padding: [1, 2] },
+         "lhs" => { glyph : "", fg: "#A074C4", padding: [1, 2] },
+         "lib" => { glyph : "", fg: "#4D2C0B", padding: [1, 2] },
+-        "LICENSE" => { glyph : "", fg: "#CBCB41", padding: [1, 1] },
+-        "license" => { glyph : "", fg: "#CBCB41", padding: [1, 1] },
++        "LICENSE" => { glyph : "", fg: "#CBCB41", padding: [1, 2] },
++        "license" => { glyph : "", fg: "#CBCB41", padding: [1, 2] },
+         "liquid" => { glyph : "", fg: "#95BF47", padding: [1, 2] },
+         "lock" => { glyph : "", fg: "#BBBBBB", padding: [1, 2] },
+         "log" => { glyph : "󰌱", fg: "#DDDDDD", padding: [1, 2] },
